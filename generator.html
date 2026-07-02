@@ -1,0 +1,521 @@
+<!--
+  E-mail generator
+  Copyright (C) 2026 [jouw naam]
+  Licensed under the GNU General Public License v3.0
+  https://www.gnu.org/licenses/gpl-3.0.html
+-->
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-mail generator</title>
+<style>
+  :root{
+    --ink:#1c2321;
+    --ink-soft:#5b6460;
+    --line:#dde2df;
+    --paper:#fbfaf8;
+    --panel:#ffffff;
+    --accent:#00853e;
+    --accent-soft:#e6f4ec;
+    --danger:#a3231f;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    font-size:15px;
+    line-height:1.5;
+  }
+  header.app{
+    padding:20px 28px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+  }
+  header.app h1{
+    font-size:1.15rem;
+    margin:0;
+    letter-spacing:.01em;
+  }
+  header.app span{
+    color:var(--ink-soft);
+    font-size:.85rem;
+  }
+  .layout{
+    display:flex;
+    gap:0;
+    align-items:flex-start;
+    min-height:calc(100vh - 65px);
+  }
+  .editor, .output{
+    padding:24px 28px;
+  }
+  .editor{
+    width:50%;
+    border-right:1px solid var(--line);
+  }
+  .output{
+    width:50%;
+    position:sticky;
+    top:0;
+  }
+  @media (max-width: 900px){
+    .layout{ flex-direction:column; }
+    .editor, .output{ width:100%; border-right:none; border-bottom:1px solid var(--line); }
+  }
+
+  fieldset{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 16px 18px;
+    margin:0 0 20px;
+  }
+  legend{
+    font-weight:700;
+    font-size:.8rem;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-soft);
+    padding:0 6px;
+  }
+  label{
+    display:block;
+    font-weight:600;
+    font-size:.85rem;
+    margin:14px 0 4px;
+  }
+  label:first-of-type{ margin-top:2px; }
+  .optional{ font-weight:400; color:var(--ink-soft); }
+  input[type="text"], input[type="url"], textarea{
+    width:100%;
+    padding:9px 10px;
+    font-size:.92rem;
+    font-family:inherit;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--panel);
+    color:var(--ink);
+  }
+  input:focus, textarea:focus{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  textarea{ min-height:80px; resize:vertical; }
+  .hint{ font-size:.76rem; color:var(--ink-soft); margin-top:4px; }
+  .error{ font-size:.78rem; color:var(--danger); margin-top:4px; }
+
+  .section-card{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--panel);
+    padding:14px 16px 16px;
+    margin-bottom:14px;
+  }
+  .section-card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+  }
+  .section-card-head strong{ font-size:.85rem; }
+  .icon-btn{
+    border:1px solid var(--line);
+    background:var(--panel);
+    border-radius:6px;
+    width:28px; height:28px;
+    cursor:pointer;
+    font-size:.85rem;
+    line-height:1;
+    color:var(--ink-soft);
+  }
+  .icon-btn:hover{ background:#f2f2f0; }
+  .icon-btn.danger{ color:var(--danger); border-color:#f0d3d2; }
+  .card-actions{ display:flex; gap:6px; }
+
+  button.primary{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:10px 16px;
+    border-radius:6px;
+    font-size:.9rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+  button.primary:hover{ background:#046b33; }
+  button.ghost{
+    background:transparent;
+    border:1px dashed var(--line);
+    color:var(--ink-soft);
+    padding:10px 16px;
+    border-radius:6px;
+    font-size:.88rem;
+    cursor:pointer;
+    width:100%;
+  }
+  button.ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  .tabs{ display:flex; gap:4px; margin-bottom:14px; }
+  .tab-btn{
+    border:1px solid var(--line);
+    background:var(--panel);
+    padding:8px 14px;
+    font-size:.85rem;
+    cursor:pointer;
+    border-radius:6px;
+    color:var(--ink-soft);
+  }
+  .tab-btn.active{
+    background:var(--accent-soft);
+    border-color:var(--accent);
+    color:var(--accent);
+    font-weight:600;
+  }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  iframe.preview{
+    width:100%;
+    height:70vh;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:#f0edf1;
+  }
+  textarea.code{
+    width:100%;
+    height:70vh;
+    font-family:ui-monospace, "SF Mono", Consolas, monospace;
+    font-size:.78rem;
+    line-height:1.5;
+    background:#1c2321;
+    color:#e6efe9;
+    border-radius:var(--radius);
+    border:none;
+    padding:14px;
+    resize:vertical;
+  }
+  .copy-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .copy-row .status{ font-size:.8rem; color:var(--accent); font-weight:600; opacity:0; transition:opacity .2s; }
+  .copy-row .status.show{ opacity:1; }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <h1>E-mail generator</h1>
+  <span>Alles blijft lokaal in je browser — er wordt niets opgeslagen of verstuurd.</span>
+</header>
+
+<div class="layout">
+
+  <!-- EDITOR -->
+  <div class="editor">
+
+    <fieldset>
+      <legend>Algemeen</legend>
+
+      <label for="page_title">Paginatitel <span class="optional">(&lt;title&gt; tag, niet zichtbaar in de mail zelf)</span></label>
+      <input type="text" id="page_title" value="Nieuwsbrief">
+
+      <label for="disclaimer">Disclaimer / footer-tekst</label>
+      <textarea id="disclaimer">Je ontvangt deze e-mail omdat je bent aangemeld voor onze nieuwsbrief.</textarea>
+
+      <label for="bg_color">Achtergrondkleur omgeving <span class="optional">(buiten de witte e-mailkolom)</span></label>
+      <input type="color" id="bg_color" value="#f0edf1" style="height:38px;padding:4px;width:100px;">
+    </fieldset>
+
+    <fieldset>
+      <legend>Secties</legend>
+      <div id="sections"></div>
+      <button type="button" class="ghost" id="add-section">+ Sectie toevoegen</button>
+    </fieldset>
+
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="preview">Voorbeeld</button>
+      <button class="tab-btn" data-tab="code">HTML-code</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-preview">
+      <iframe class="preview" id="preview-frame" title="E-mail voorbeeld"></iframe>
+    </div>
+
+    <div class="tab-panel" id="panel-code">
+      <div class="copy-row">
+        <button type="button" class="primary" id="copy-btn">Kopieer HTML</button>
+        <span class="status" id="copy-status">Gekopieerd</span>
+      </div>
+      <textarea class="code" id="code-output" readonly spellcheck="false"></textarea>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  let counter = 0;
+
+  function freshSection(){
+    counter += 1;
+    return { id: counter, image_url: '', heading: '', text: '', cta_url: '', cta_text: '', cta_color: '#00853e' };
+  }
+
+  let sections = [ freshSection() ];
+
+  const sectionsEl = document.getElementById('sections');
+  const pageTitleEl = document.getElementById('page_title');
+  const disclaimerEl = document.getElementById('disclaimer');
+  const bgColorEl = document.getElementById('bg_color');
+
+  function escapeHtml(str){
+    return (str || '').replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' }[c];
+    });
+  }
+
+  // **vet**, _cursief_, [tekst](url) -> veilige inline HTML. Regeleinden -> <br>.
+  function formatText(raw){
+    let out = escapeHtml(raw);
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" style="color:#00853e;text-decoration:underline;">$1</a>');
+    out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/_(.+?)_/g, '<em>$1</em>');
+    out = out.replace(/\n/g, '<br>');
+    return out;
+  }
+
+  // Geeft '#ffffff' of '#1c2321' terug, afhankelijk van wat leesbaar is op de gegeven achtergrondkleur.
+  function readableTextColor(hex){
+    const clean = (hex || '#00853e').replace('#', '');
+    const r = parseInt(clean.substring(0,2), 16);
+    const g = parseInt(clean.substring(2,4), 16);
+    const b = parseInt(clean.substring(4,6), 16);
+    // gepercipieerde helderheid (YIQ-achtige benadering)
+    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+    return brightness > 150 ? '#1c2321' : '#ffffff';
+  }
+
+  function isValidUrl(str){
+    if(!str) return false;
+    try{
+      const u = new URL(str);
+      return u.protocol === 'http:' || u.protocol === 'https:';
+    }catch(e){ return false; }
+  }
+
+  function renderSectionCards(){
+    sectionsEl.innerHTML = '';
+    sections.forEach(function(s, index){
+      const card = document.createElement('div');
+      card.className = 'section-card';
+
+      const imgError = s.image_url && !isValidUrl(s.image_url) ? '<div class="error">Geen geldige URL.</div>' : '';
+      const ctaUrlError = s.cta_url && !isValidUrl(s.cta_url) ? '<div class="error">Geen geldige URL.</div>' : '';
+      const ctaMismatch = s.cta_url && !s.cta_text ? '<div class="error">Geef de knop ook een tekst.</div>' : '';
+
+      card.innerHTML =
+        '<div class="section-card-head">' +
+          '<strong>Sectie ' + (index+1) + '</strong>' +
+          '<div class="card-actions">' +
+            '<button type="button" class="icon-btn" data-action="up" title="Omhoog" ' + (index===0?'disabled':'') + '>↑</button>' +
+            '<button type="button" class="icon-btn" data-action="down" title="Omlaag" ' + (index===sections.length-1?'disabled':'') + '>↓</button>' +
+            '<button type="button" class="icon-btn danger" data-action="remove" title="Verwijderen" ' + (sections.length===1?'disabled':'') + '>✕</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<label>Afbeelding-URL <span class="optional">(leeg = geen afbeelding)</span></label>' +
+        '<input type="url" data-field="image_url" placeholder="https://voorbeeld.com/afbeelding.jpg" value="' + escapeHtml(s.image_url) + '">' +
+        imgError +
+
+        '<label>Titel <span class="optional">(leeg = geen titelblok)</span></label>' +
+        '<input type="text" data-field="heading" value="' + escapeHtml(s.heading) + '">' +
+
+        '<label>Tekst <span class="optional">(leeg = geen tekstblok)</span></label>' +
+        '<textarea data-field="text">' + escapeHtml(s.text) + '</textarea>' +
+        '<div class="hint">Opmaak: **vet**, _cursief_, [linktekst](https://url.com)</div>' +
+
+        '<label>CTA-knop URL <span class="optional">(leeg = geen knop)</span></label>' +
+        '<input type="url" data-field="cta_url" placeholder="https://voorbeeld.com/actie" value="' + escapeHtml(s.cta_url) + '">' +
+        ctaUrlError +
+
+        '<label>CTA-knop tekst</label>' +
+        '<input type="text" data-field="cta_text" placeholder="Bijv. Bekijk aanbieding" value="' + escapeHtml(s.cta_text) + '">' +
+        ctaMismatch +
+
+        '<label>CTA-knopkleur <span class="optional">(tekstkleur wordt automatisch wit of zwart, afhankelijk van deze kleur)</span></label>' +
+        '<input type="color" data-field="cta_color" value="' + escapeHtml(s.cta_color) + '" style="height:38px;padding:4px;">';
+
+      card.querySelectorAll('[data-field]').forEach(function(el){
+        el.addEventListener('input', function(){
+          s[el.dataset.field] = el.value;
+          renderOutput();
+          // her-render alleen de validatiemeldingen zonder focus te verliezen is complex;
+          // we renderen de kaarten opnieuw bij blur ipv elke toets
+        });
+        el.addEventListener('blur', function(){
+          renderSectionCards();
+        });
+      });
+
+      card.querySelector('[data-action="remove"]').addEventListener('click', function(){
+        if(sections.length === 1) return;
+        sections.splice(index, 1);
+        renderSectionCards();
+        renderOutput();
+      });
+      card.querySelector('[data-action="up"]').addEventListener('click', function(){
+        if(index === 0) return;
+        [sections[index-1], sections[index]] = [sections[index], sections[index-1]];
+        renderSectionCards();
+        renderOutput();
+      });
+      card.querySelector('[data-action="down"]').addEventListener('click', function(){
+        if(index === sections.length-1) return;
+        [sections[index+1], sections[index]] = [sections[index], sections[index+1]];
+        renderSectionCards();
+        renderOutput();
+      });
+
+      sectionsEl.appendChild(card);
+    });
+  }
+
+  document.getElementById('add-section').addEventListener('click', function(){
+    sections.push(freshSection());
+    renderSectionCards();
+    renderOutput();
+  });
+
+  function buildSectionHtml(s){
+    let html = '';
+
+    if(s.image_url.trim() !== ''){
+      html += '<tr>\n<td style="padding:24px 24px 24px 24px;">\n';
+      html += '<img src="' + escapeHtml(s.image_url) + '" width="552" style="display:block;width:100%;height:auto;border:0;">\n';
+      html += '</td>\n</tr>\n';
+    }
+
+    if(s.heading.trim() !== ''){
+      html += '<tr>\n<td style="padding:12px 24px 6px 24px;font-family:Arial,sans-serif;font-size:16px;">\n';
+      html += '<h2 style="margin-bottom:0;">' + escapeHtml(s.heading) + '</h2>\n';
+      html += '</td>\n</tr>\n';
+    }
+
+    if(s.text.trim() !== ''){
+      html += '<tr>\n<td style="padding:12px 24px 16px 24px;font-family:Arial,sans-serif;font-size:16px;">\n';
+      html += formatText(s.text) + '\n';
+      html += '</td>\n</tr>\n';
+    }
+
+    if(s.cta_url.trim() !== ''){
+      const ctaLabel = s.cta_text.trim() !== '' ? s.cta_text : 'Lees meer';
+      const btnColor = s.cta_color || '#00853e';
+      const textColor = readableTextColor(btnColor);
+      html += '<tr>\n<td align="center" style="padding:24px;">\n';
+      html += '  <table width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:100%;">\n';
+      html += '    <tr>\n';
+      html += '      <td bgcolor="' + escapeHtml(btnColor) + '" style="padding:14px 20px; text-align:center;">\n';
+      html += '        <a href="' + escapeHtml(s.cta_url) + '" style="font-family:Arial,sans-serif;font-size:15px;font-weight:600;color:' + textColor + ';text-decoration:none;display:block;width:100%;">\n';
+      html += '         ' + escapeHtml(ctaLabel) + '\n';
+      html += '        </a>\n';
+      html += '      </td>\n';
+      html += '    </tr>\n';
+      html += '  </table>\n';
+      html += '</td>\n</tr>\n';
+    }
+
+    return html;
+  }
+
+  function buildFullHtml(){
+    const pageTitle = escapeHtml(pageTitleEl.value || '');
+    const disclaimer = formatText(disclaimerEl.value || '');
+    const bgColor = bgColorEl.value || '#f0edf1';
+    const sectionsHtml = sections.map(buildSectionHtml).join('\n');
+
+    return '<!doctype html>\n' +
+'<html>\n' +
+'<head>\n' +
+'<meta charset="UTF-8">\n' +
+'<title>' + pageTitle + '</title>\n' +
+'</head>\n' +
+'<body style="margin:0;padding:0;background-color:' + bgColor + ';font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#242424;">\n' +
+'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + bgColor + '">\n' +
+'<tr>\n' +
+'<td align="center">\n' +
+'\n' +
+'      <!--[if mso]>\n' +
+'      <table width="600" cellpadding="0" cellspacing="0" border="0">\n' +
+'      <tr><td>\n' +
+'      <![endif]-->\n' +
+'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;">\n' +
+'\n' +
+sectionsHtml + '\n' +
+'\n' +
+'<!-- FOOTER -->\n' +
+'<tr>\n' +
+'<td style="padding:0 24px 24px 24px; font-family:Arial,sans-serif;font-size:12px;color:#666;">\n' +
+disclaimer + '\n' +
+'</td>\n' +
+'</tr>\n' +
+'\n' +
+'</table>\n' +
+'      <!--[if mso]>\n' +
+'      </td></tr>\n' +
+'      </table>\n' +
+'      <![endif]-->\n' +
+'</td>\n' +
+'</tr>\n' +
+'</table>\n' +
+'</body>\n' +
+'</html>';
+  }
+
+  function renderOutput(){
+    const html = buildFullHtml();
+    document.getElementById('code-output').value = html;
+    document.getElementById('preview-frame').srcdoc = html;
+  }
+
+  pageTitleEl.addEventListener('input', renderOutput);
+  disclaimerEl.addEventListener('input', renderOutput);
+  bgColorEl.addEventListener('input', renderOutput);
+
+  document.querySelectorAll('.tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.getElementById('copy-btn').addEventListener('click', function(){
+    const ta = document.getElementById('code-output');
+    ta.select();
+    navigator.clipboard.writeText(ta.value).then(function(){
+      const status = document.getElementById('copy-status');
+      status.classList.add('show');
+      setTimeout(function(){ status.classList.remove('show'); }, 1500);
+    });
+  });
+
+  renderSectionCards();
+  renderOutput();
+
+})();
+</script>
+
+</body>
+</html>
