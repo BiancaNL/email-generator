@@ -186,7 +186,7 @@
     height:80vh;
     border:1px solid var(--line);
     border-radius:var(--radius);
-    background:#f5f3f1;
+    background:#f5f5f5;
   }
   textarea.code{
     width:100%;
@@ -228,7 +228,7 @@
       <textarea id="disclaimer">Je ontvangt deze e-mail omdat je bent aangemeld voor onze nieuwsbrief.</textarea>
 
       <label for="bg_color">Achtergrondkleur omgeving <span class="optional">(buiten de witte e-mailkolom)</span></label>
-      <input type="color" id="bg_color" value="#f5f3f1" style="height:38px;padding:4px;width:100px;">
+      <input type="color" id="bg_color" value="#f5f5f5" style="height:38px;padding:4px;width:100px;">
     </fieldset>
 
     <fieldset>
@@ -441,7 +441,7 @@
   function buildFullHtml(){
     const pageTitle = escapeHtml(pageTitleEl.value || '');
     const disclaimer = formatText(disclaimerEl.value || '');
-    const bgColor = bgColorEl.value || '#f5f3f1';
+    const bgColor = bgColorEl.value || '#f5f5f5';
     const sectionsHtml = sections.map(buildSectionHtml).join('\n');
 
     return '<!doctype html>\n' +
